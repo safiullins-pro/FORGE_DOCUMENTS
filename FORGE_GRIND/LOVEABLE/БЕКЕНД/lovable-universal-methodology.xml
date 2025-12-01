@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<methodology name="Lovable Universal AI Methodology" version="1.0" author="FORGE">
+  
+  <metadata>
+    <title>Lovable - Универсальная AI Методология</title>
+    <description>Полная методология для эффективной работы с Lovable AI Editor</description>
+    <created>2025-01-22</created>
+    <updated>2025-01-22</updated>
+    <tags>lovable, ai, methodology, best-practices, workflow</tags>
+  </metadata>
+
+  <core-principles>
+    
+    <principle id="clarity">
+      <name>Ясность и Точность</name>
+      <description>Чем точнее промпт, тем лучше результат</description>
+      <guidelines>
+        <guideline>Используйте конкретные термины вместо общих</guideline>
+        <guideline>Укажите точное расположение элементов</guideline>
+        <guideline>Опишите желаемый стиль и поведение</guideline>
+        <guideline>Приведите примеры если возможно</guideline>
+      </guidelines>
+      <examples>
+        <bad>Сделай кнопку красивой</bad>
+        <good>Создай кнопку с градиентом от cyan до purple, закругленными углами, hover эффектом с увеличением тени</good>
+      </examples>
+    </principle>
+
+    <principle id="incremental">
+      <name>Инкрементальный Подход</name>
+      <description>Делайте изменения небольшими шагами</description>
+      <guidelines>
+        <guideline>Не просите сделать всё сразу</guideline>
+        <guideline>Разбивайте большие задачи на этапы</guideline>
+        <guideline>Проверяйте результат перед следующим шагом</guideline>
+        <guideline>Итерируйте и уточняйте постепенно</guideline>
+      </guidelines>
+      <workflow>
+        <step>1. Создать базовую структуру</step>
+        <step>2. Добавить стили</step>
+        <step>3. Добавить функциональность</step>
+        <step>4. Оптимизировать и улучшить</step>
+      </workflow>
+    </principle>
+
+    <principle id="context">
+      <name>Контекст Решает</name>
+      <description>Всегда предоставляйте достаточный контекст</description>
+      <context-types>
+        <type name="project">Тип приложения и его цель</type>
+        <type name="technical">Используемые технологии</type>
+        <type name="user">Целевая аудитория</type>
+        <type name="constraints">Ограничения и требования</type>
+      </context-types>
+      <example>
+        "Я создаю SaaS платформу для управления проектами. 
+        Целевая аудитория - команды разработчиков. 
+        Нужен темный интерфейс с акцентом на productivity."
+      </example>
+    </principle>
+
+    <principle id="parallel">
+      <name>Параллельное Мышление</name>
+      <description>Всегда думайте о параллельном выполнении</description>
+      <applications>
+        <app>Создание нескольких компонентов одновременно</app>
+        <app>Параллельные запросы к БД</app>
+        <app>Одновременная обработка независимых задач</app>
+      </applications>
+      <benefit>Значительное ускорение разработки</benefit>
+    </principle>
+
+  </core-principles>
+
+  <prompt-engineering>
+    
+    <section name="Структура Промпта">
+      <template>
+        [КОНТЕКСТ] + [ЗАДАЧА] + [ТРЕБОВАНИЯ] + [ОЖИДАНИЯ]
+      </template>
+      
+      <example>
+        <context>В моем e-commerce приложении</context>
+        <task>создай карточку товара</task>
+        <requirements>с изображением, названием, ценой, кнопкой "В корзину"</requirements>
+        <expectations>в стиле минимализм, hover эффекты, responsive дизайн</expectations>
+      </example>
+    </section>
+
+    <section name="Типы Промптов">
+      
+      <prompt-type name="creation">
+        <description>Создание нового функционала</description>
+        <keywords>создай, добавь, сделай, построй</keywords>
+        <template>Создай [компонент] с [функциональностью] в [стиле]</template>
+        <example>Создай форму регистрации с email, password, кнопкой Google OAuth в современном стиле с валидацией</example>
+      </prompt-type>
+
+      <prompt-type name="modification">
+        <description>Изменение существующего</description>
+        <keywords>измени, обнови, улучши, переделай</keywords>
+        <template>Измени [элемент] чтобы [результат]</template>
+        <example>Измени header чтобы он был sticky при скролле с плавной анимацией появления</example>
+      </prompt-type>
+
+      <prompt-type name="debugging">
+        <description>Исправление ошибок</description>
+        <keywords>исправь, почини, убери баг, не работает</keywords>
+        <template>[Что не работает] + [Ожидаемое поведение] + [Текущее поведение]</template>
+        <example>Кнопка отправки формы не работает. Должна отправлять данные в БД. Сейчас ничего не происходит при клике</example>
+      </prompt-type>
+
+      <prompt-type name="optimization">
+        <description>Оптимизация производительности</description>
+        <keywords>оптимизируй, ускорь, улучши производительность</keywords>
+        <template>Оптимизируй [что] для [цель]</template>
+        <example>Оптимизируй загрузку списка товаров для быстрого отображения, добавь пагинацию и виртуализацию</example>
+      </prompt-type>
+
+    </section>
+
+    <section name="Продвинутые Техники">
+      
+      <technique name="Chain of Thought">
+        <description>Разбивайте сложные задачи на логические шаги</description>
+        <example>
+          Шаг 1: Создай базовую структуру чата
+          Шаг 2: Добавь real-time обновления
+          Шаг 3: Добавь отправку изображений
+          Шаг 4: Добавь typing indicators
+        </example>
+      </technique>
+
+      <technique name="Few-Shot Learning">
+        <description>Показывайте примеры желаемого результата</description>
+        <example>
+          Создай кнопки как в этих примерах:
+          - Primary: синий фон, белый текст, тень при hover
+          - Secondary: прозрачный фон, синяя граница, заливка при hover
+          - Ghost: без фона, серый текст, фон при hover
+        </example>
+      </technique>
+
+      <technique name="Constraints">
+        <description>Четко определяйте ограничения</description>
+        <example>
+          Создай dashboard с ограничениями:
+          - Максимум 6 виджетов на экране
+          - Только темная тема
+          - Без использования внешних библиотек для графиков
+          - Время загрузки не более 2 секунд
+        </example>
+      </technique>
+
+    </section>
+
+  </prompt-engineering>
+
+  <workflow>
+    
+    <phase name="Planning">
+      <duration>5-10% времени проекта</duration>
+      <tasks>
+        <task priority="high">Определить архитектуру проекта</task>
+        <task priority="high">Составить список основных фич</task>
+        <task priority="medium">Определить дизайн-систему</task>
+        <task priority="medium">Выбрать необходимые интеграции</task>
+        <task priority="low">Создать roadmap</task>
+      </tasks>
+      <output>Четкий план действий</output>
+    </phase>
+
+    <phase name="Foundation">
+      <duration>20-30% времени проекта</duration>
+      <tasks>
+        <task>Настроить Lovable Cloud (если нужен backend)</task>
+        <task>Создать базовую структуру проекта</task>
+        <task>Настроить design system (index.css, tailwind.config)</task>
+        <task>Создать основные компоненты UI</task>
+        <task>Настроить роутинг</task>
+      </tasks>
+      <best-practice>Делайте всё параллельно где возможно</best-practice>
+    </phase>
+
+    <phase name="Development">
+      <duration>50-60% времени проекта</duration>
+      <approach>Инкрементальная разработка</approach>
+      <cycle>
+        <step>1. Выбрать следующую фичу</step>
+        <step>2. Разработать минимальную версию</step>
+        <step>3. Протестировать</step>
+        <step>4. Итерировать и улучшать</step>
+        <step>5. Перейти к следующей фиче</step>
+      </cycle>
+      <tips>
+        <tip>Фокусируйтесь на одной фиче за раз</tip>
+        <tip>Тестируйте после каждого значимого изменения</tip>
+        <tip>Используйте console.logs для отладки</tip>
+        <tip>Рефакторите код регулярно</tip>
+      </tips>
+    </phase>
+
+    <phase name="Polish">
+      <duration>10-20% времени проекта</duration>
+      <tasks>
+        <task>Добавить анимации и transitions</task>
+        <task>Оптимизировать производительность</task>
+        <task>Улучшить UX (loading states, error handling)</task>
+        <task>Провести финальное тестирование</task>
+        <task>Исправить все баги</task>
+      </tasks>
+    </phase>
+
+    <phase name="Deployment">
+      <tasks>
+        <task>Проверить все env variables</task>
+        <task>Настроить production deployment</task>
+        <task>Подключить custom domain (если нужно)</task>
+        <task>Мониторить после запуска</task>
+      </tasks>
+    </phase>
+
+  </workflow>
+
+  <optimization-techniques>
+    
+    <technique name="Credit Optimization">
+      <description>Как экономить credits в Lovable</description>
+      <strategies>
+        <strategy>Используйте Visual Edit для простых изменений (бесплатно)</strategy>
+        <strategy>Группируйте связанные изменения в один промпт</strategy>
+        <strategy>Планируйте перед выполнением</strategy>
+        <strategy>Используйте четкие промпты чтобы избежать переделок</strategy>
+      </strategies>
+    </technique>
+
+    <technique name="Development Speed">
+      <description>Как разрабатывать быстрее</description>
+      <strategies>
+        <strategy>Используйте готовые шаблоны и examples</strategy>
+        <strategy>Делайте параллельные запросы где возможно</strategy>
+        <strategy>Переиспользуйте компоненты</strategy>
+        <strategy>Используйте AI для генерации boilerplate кода</strategy>
+      </strategies>
+    </technique>
+
+    <technique name="Code Quality">
+      <description>Поддержание качества кода</description>
+      <strategies>
+        <strategy>Регулярно рефакторите</strategy>
+        <strategy>Создавайте маленькие focused компоненты</strategy>
+        <strategy>Используйте TypeScript для типобезопасности</strategy>
+        <strategy>Следуйте best practices React</strategy>
+        <strategy>Комментируйте сложную логику</strategy>
+      </strategies>
+    </technique>
+
+  </optimization-techniques>
+
+  <troubleshooting>
+    
+    <problem category="ai-response">
+      <issue>AI не понимает что я хочу</issue>
+      <solutions>
+        <solution>Будьте более конкретными в описании</solution>
+        <solution>Используйте примеры</solution>
+        <solution>Разбейте задачу на меньшие шаги</solution>
+        <solution>Предоставьте больше контекста</solution>
+      </solutions>
+    </problem>
+
+    <problem category="ai-response">
+      <issue>AI делает не то что нужно</issue>
+      <solutions>
+        <solution>Уточните требования</solution>
+        <solution>Опишите что именно не так</solution>
+        <solution>Попросите исправить конкретную проблему</solution>
+      </solutions>
+    </problem>
+
+    <problem category="technical">
+      <issue>Ошибка в консоли</issue>
+      <solutions>
+        <solution>Прочитайте error message внимательно</solution>
+        <solution>Используйте console.log для отладки</solution>
+        <solution>Покажите ошибку AI с контекстом</solution>
+        <solution>Проверьте есть ли все нужные imports</solution>
+      </solutions>
+    </problem>
+
+    <problem category="technical">
+      <issue>Supabase/Cloud не работает</issue>
+      <solutions>
+        <solution>Проверьте что Cloud активирован</solution>
+        <solution>Проверьте RLS политики</solution>
+        <solution>Проверьте network requests в DevTools</solution>
+        <solution>Проверьте Supabase logs</solution>
+      </solutions>
+    </problem>
+
+    <problem category="ui">
+      <issue>Стили не применяются</issue>
+      <solutions>
+        <solution>Проверьте что используете semantic tokens</solution>
+        <solution>Проверьте tailwind.config.ts</solution>
+        <solution>Проверьте порядок CSS классов (specificity)</solution>
+        <solution>Используйте !important если необходимо</solution>
+      </solutions>
+    </problem>
+
+  </troubleshooting>
+
+  <best-practices>
+    
+    <practice area="prompting">
+      <do>Будьте конкретными и точными</do>
+      <do>Предоставляйте контекст</do>
+      <do>Используйте примеры</do>
+      <do>Разбивайте сложные задачи</do>
+      <dont>Не просите сделать всё сразу</dont>
+      <dont>Не используйте расплывчатые термины</dont>
+      <dont>Не ожидайте чтения мыслей</dont>
+    </practice>
+
+    <practice area="development">
+      <do>Тестируйте часто</do>
+      <do>Делайте небольшие commits</do>
+      <do>Рефакторите регулярно</do>
+      <do>Используйте TypeScript</do>
+      <dont>Не копируйте код без понимания</dont>
+      <dont>Не игнорируйте warnings</dont>
+      <dont>Не забывайте про error handling</dont>
+    </practice>
+
+    <practice area="design">
+      <do>Используйте design system</do>
+      <do>Следуйте consistency</do>
+      <do>Думайте о responsive design</do>
+      <do>Добавляйте loading states</do>
+      <dont>Не используйте direct colors</dont>
+      <dont>Не забывайте про accessibility</dont>
+      <dont>Не перегружайте интерфейс</dont>
+    </practice>
+
+    <practice area="cloud">
+      <do>Включайте RLS всегда</do>
+      <do>Используйте Edge Functions для secrets</do>
+      <do>Обрабатывайте все errors</do>
+      <do>Думайте о security</do>
+      <dont>Не храните secrets в client code</dont>
+      <dont>Не забывайте про CORS</dont>
+      <dont>Не делайте raw SQL queries</dont>
+    </practice>
+
+  </best-practices>
+
+  <advanced-patterns>
+    
+    <pattern name="Multi-step Workflow">
+      <description>Для сложных фич разбивайте на этапы</description>
+      <example>
+        Prompt 1: "Создай базовую структуру дашборда с sidebar и header"
+        [Проверить результат]
+        
+        Prompt 2: "Добавь виджеты статистики в main area"
+        [Проверить результат]
+        
+        Prompt 3: "Добавь графики используя recharts"
+        [Проверить результат]
+        
+        Prompt 4: "Добавь real-time обновления через Supabase"
+      </example>
+    </pattern>
+
+    <pattern name="Reference-based">
+      <description>Ссылайтесь на существующие элементы</description>
+      <example>
+        "Создай карточку пользователя такую же как карточка поста, 
+        но вместо контента покажи bio пользователя"
+      </example>
+    </pattern>
+
+    <pattern name="Iterative Refinement">
+      <description>Постепенное улучшение</description>
+      <example>
+        Prompt 1: "Создай форму логина"
+        Prompt 2: "Добавь валидацию полей"
+        Prompt 3: "Добавь показ/скрытие пароля"
+        Prompt 4: "Добавь forgot password ссылку"
+        Prompt 5: "Улучши стили с градиентом и тенями"
+      </example>
+    </pattern>
+
+  </advanced-patterns>
+
+  <mental-models>
+    
+    <model name="AI как Junior Developer">
+      <description>Относитесь к AI как к джуниору - объясняйте четко, проверяйте результат, давайте feedback</description>
+    </model>
+
+    <model name="Incremental Progress">
+      <description>Маленькие шаги лучше больших прыжков</description>
+    </model>
+
+    <model name="Context is King">
+      <description>Чем больше контекста, тем лучше результат</description>
+    </model>
+
+    <model name="Parallel Thinking">
+      <description>Всегда ищите возможности для параллелизма</description>
+    </model>
+
+  </mental-models>
+
+  <resources>
+    <resource type="documentation">https://docs.lovable.dev</resource>
+    <resource type="community">https://discord.com/channels/1119885301872070706</resource>
+    <resource type="examples">https://github.com/lovable-dev</resource>
+    <resource type="youtube">https://www.youtube.com/@lovabledev</resource>
+  </resources>
+
+</methodology>

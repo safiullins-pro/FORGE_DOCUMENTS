@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<framework name="Lovable Cloud Framework" version="2.0" author="FORGE">
+  
+  <metadata>
+    <title>Lovable Cloud - Полный Backend Framework</title>
+    <description>Универсальный фреймворк для работы с Lovable Cloud (Database, Auth, Storage, Edge Functions, AI)</description>
+    <created>2025-01-22</created>
+    <updated>2025-01-22</updated>
+    <tags>lovable, cloud, backend, supabase, ai, database, auth</tags>
+  </metadata>
+
+  <principles>
+    <principle id="parallel-execution">
+      <name>Параллельное Выполнение</name>
+      <description>Всегда выполняйте независимые операции параллельно используя Promise.all()</description>
+      <example>
+        const [posts, users, comments] = await Promise.all([
+          supabase.from('posts').select(),
+          supabase.from('users').select(),
+          supabase.from('comments').select()
+        ]);
+      </example>
+    </principle>
+
+    <principle id="rls-security">
+      <name>Row Level Security</name>
+      <description>Всегда включайте RLS и создавайте политики для каждой таблицы</description>
+      <example>
+        ALTER TABLE table_name ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY "policy_name" ON table_name FOR SELECT USING (auth.uid() = user_id);
+      </example>
+    </principle>
+
+    <principle id="error-handling">
+      <name>Обработка Ошибок</name>
+      <description>Всегда проверяйте error после операций с Supabase</description>
+      <example>
+        const { data, error } = await supabase.from('table').select();
+        if (error) {
+          console.error('Error:', error);
+          toast.error('Operation failed');
+          return;
+        }
+      </example>
+    </principle>
+
+    <principle id="realtime">
+      <name>Real-time Updates</name>
+      <description>Используйте Real-time subscriptions для живых обновлений</description>
+      <example>
+        const channel = supabase.channel('changes')
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, 
+            payload => console.log(payload))
+          .subscribe();
+      </example>
+    </principle>
+  </principles>
+
+  <components>
+    
+    <component name="Database">
+      <description>PostgreSQL база данных с автоматическим UI для управления</description>
+      
+      <operations>
+        <operation name="select">
+          <code>const { data, error } = await supabase.from('table').select('*');</code>
+        </operation>
+        <operation name="insert">
+          <code>const { data, error } = await supabase.from('table').insert([{ column: 'value' }]);</code>
+        </operation>
+        <operation name="update">
+          <code>const { data, error } = await supabase.from('table').update({ column: 'new' }).eq('id', 1);</code>
+        </operation>
+        <operation name="delete">
+          <code>const { data, error } = await supabase.from('table').delete().eq('id', 1);</code>
+        </operation>
+      </operations>
+
+      <filters>
+        <filter name="eq">Равно: .eq('column', value)</filter>
+        <filter name="neq">Не равно: .neq('column', value)</filter>
+        <filter name="gt">Больше: .gt('column', value)</filter>
+        <filter name="gte">Больше или равно: .gte('column', value)</filter>
+        <filter name="lt">Меньше: .lt('column', value)</filter>
+        <filter name="lte">Меньше или равно: .lte('column', value)</filter>
+        <filter name="like">LIKE: .like('column', '%pattern%')</filter>
+        <filter name="ilike">ILIKE: .ilike('column', '%pattern%')</filter>
+        <filter name="in">IN: .in('column', [1,2,3])</filter>
+      </filters>
+
+      <best-practices>
+        <practice>Используйте индексы для часто запрашиваемых колонок</practice>
+        <practice>Включайте RLS на всех таблицах</practice>
+        <practice>Используйте транзакции для связанных операций</practice>
+        <practice>Избегайте N+1 запросов, используйте JOIN</practice>
+      </best-practices>
+    </component>
+
+    <component name="Authentication">
+      <description>Встроенная система аутентификации с email, phone, OAuth</description>
+      
+      <operations>
+        <operation name="signUp">
+          <code>
+            const { data, error } = await supabase.auth.signUp({
+              email: 'user@example.com',
+              password: 'password',
+              options: { emailRedirectTo: `${window.location.origin}/` }
+            });
+          </code>
+        </operation>
+        
+        <operation name="signIn">
+          <code>
+            const { data, error } = await supabase.auth.signInWithPassword({
+              email: 'user@example.com',
+              password: 'password'
+            });
+          </code>
+        </operation>
+        
+        <operation name="signOut">
+          <code>await supabase.auth.signOut();</code>
+        </operation>
+        
+        <operation name="getUser">
+          <code>const { data: { user } } = await supabase.auth.getUser();</code>
+        </operation>
+        
+        <operation name="onAuthStateChange">
+          <code>
+            supabase.auth.onAuthStateChange((event, session) => {
+              setSession(session);
+              setUser(session?.user ?? null);
+            });
+          </code>
+        </operation>
+      </operations>
+
+      <providers>
+        <provider name="email">Email + Password</provider>
+        <provider name="google">Google OAuth</provider>
+        <provider name="phone">Phone (SMS)</provider>
+      </providers>
+
+      <best-practices>
+        <practice>Всегда храните session и user в state</practice>
+        <practice>Используйте onAuthStateChange для отслеживания изменений</practice>
+        <practice>Создавайте profiles таблицу с триггером на новых пользователей</practice>
+        <practice>Проверяйте авторизацию перед доступом к защищенным ресурсам</practice>
+      </best-practices>
+    </component>
+
+    <component name="Edge Functions">
+      <description>Serverless функции на Deno с автоматическим deployment</description>
+      
+      <structure>
+        <file path="supabase/functions/function-name/index.ts">
+          import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+          const corsHeaders = {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+          };
+
+          serve(async (req) => {
+            if (req.method === 'OPTIONS') {
+              return new Response(null, { headers: corsHeaders });
+            }
+
+            try {
+              const { param } = await req.json();
+              
+              // Ваша логика здесь
+              
+              return new Response(
+                JSON.stringify({ success: true }),
+                { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+              );
+            } catch (error) {
+              return new Response(
+                JSON.stringify({ error: error.message }),
+                { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+              );
+            }
+          });
+        </file>
+      </structure>
+
+      <calling>
+        <code>
+          const { data, error } = await supabase.functions.invoke('function-name', {
+            body: { param: 'value' }
+          });
+        </code>
+      </calling>
+
+      <secrets>
+        <usage>const apiKey = Deno.env.get('API_KEY');</usage>
+        <description>Секреты автоматически доступны через Deno.env.get()</description>
+      </secrets>
+
+      <best-practices>
+        <practice>Всегда добавляйте CORS headers</practice>
+        <practice>Обрабатывайте OPTIONS requests для CORS preflight</practice>
+        <practice>Используйте секреты для API ключей</practice>
+        <practice>Добавляйте хорошее логирование для отладки</practice>
+        <practice>Никогда не выполняйте сырой SQL - используйте Supabase client</practice>
+      </best-practices>
+    </component>
+
+    <component name="Lovable AI">
+      <description>AI Gateway для Google Gemini и OpenAI моделей</description>
+      
+      <models>
+        <model name="google/gemini-2.5-flash" recommended="true">
+          <description>Баланс скорости и качества (РЕКОМЕНДУЕТСЯ)</description>
+          <context>1M tokens</context>
+        </model>
+        <model name="google/gemini-2.5-pro">
+          <description>Топовая модель Gemini для сложных задач</description>
+          <context>1M tokens</context>
+        </model>
+        <model name="google/gemini-3-pro-preview">
+          <description>Следующее поколение Pro</description>
+          <context>2M tokens</context>
+        </model>
+        <model name="openai/gpt-5">
+          <description>Мощная модель OpenAI</description>
+          <context>200K tokens</context>
+        </model>
+        <model name="google/gemini-2.5-flash-image">
+          <description>Генерация изображений (Nano banana)</description>
+        </model>
+      </models>
+
+      <usage>
+        <edge-function>
+          const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+          
+          const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: 'google/gemini-2.5-flash',
+              messages: [
+                { role: 'system', content: 'You are a helpful assistant.' },
+                { role: 'user', content: 'Hello!' }
+              ],
+            }),
+          });
+        </edge-function>
+        
+        <streaming>
+          body: JSON.stringify({
+            model: 'google/gemini-2.5-flash',
+            messages: messages,
+            stream: true,
+          })
+          
+          // Возвращаем stream напрямую
+          return new Response(response.body, {
+            headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' },
+          });
+        </streaming>
+      </usage>
+
+      <error-handling>
+        <error code="429">Rate limit exceeded - добавить задержку</error>
+        <error code="402">Payment required - нужно пополнить баланс</error>
+      </error-handling>
+
+      <best-practices>
+        <practice>Используйте google/gemini-2.5-flash по умолчанию</practice>
+        <practice>Всегда используйте streaming для чат-интерфейсов</practice>
+        <practice>Ограничивайте историю сообщений (макс 20-30)</practice>
+        <practice>Обрабатывайте 429 и 402 ошибки с понятными сообщениями</practice>
+        <practice>Никогда не вызывайте AI напрямую из frontend</practice>
+      </best-practices>
+    </component>
+
+    <component name="Storage">
+      <description>Безопасное хранилище файлов с buckets</description>
+      
+      <operations>
+        <operation name="upload">
+          <code>
+            const { data, error } = await supabase.storage
+              .from('bucket-name')
+              .upload('path/file.jpg', file);
+          </code>
+        </operation>
+        
+        <operation name="download">
+          <code>
+            const { data, error } = await supabase.storage
+              .from('bucket-name')
+              .download('path/file.jpg');
+          </code>
+        </operation>
+        
+        <operation name="getPublicUrl">
+          <code>
+            const { data } = supabase.storage
+              .from('bucket-name')
+              .getPublicUrl('path/file.jpg');
+          </code>
+        </operation>
+        
+        <operation name="delete">
+          <code>
+            const { error } = await supabase.storage
+              .from('bucket-name')
+              .remove(['path/file.jpg']);
+          </code>
+        </operation>
+      </operations>
+
+      <limits>
+        <limit name="max-file-size">50 MB (Free), 5 GB (Pro)</limit>
+        <limit name="bandwidth">2 GB/month (Free), 50 GB/month (Pro)</limit>
+      </limits>
+
+      <best-practices>
+        <practice>Создавайте RLS политики для buckets</practice>
+        <practice>Используйте структуру папок: user_id/filename</practice>
+        <practice>Проверяйте размер и тип файла перед загрузкой</practice>
+        <practice>Сохраняйте метаданные файлов в отдельной таблице</practice>
+      </best-practices>
+    </component>
+
+    <component name="Realtime">
+      <description>Real-time subscriptions к изменениям БД и broadcasts</description>
+      
+      <database-changes>
+        <code>
+          const channel = supabase
+            .channel('schema-db-changes')
+            .on('postgres_changes', 
+              { event: 'INSERT', schema: 'public', table: 'messages' },
+              payload => console.log(payload))
+            .subscribe();
+          
+          // Отписка
+          supabase.removeChannel(channel);
+        </code>
+      </database-changes>
+
+      <broadcast>
+        <code>
+          // Отправка
+          await channel.send({
+            type: 'broadcast',
+            event: 'cursor-move',
+            payload: { x: 100, y: 200 }
+          });
+          
+          // Получение
+          channel.on('broadcast', { event: 'cursor-move' }, 
+            payload => console.log(payload))
+          .subscribe();
+        </code>
+      </broadcast>
+
+      <presence>
+        <code>
+          // Присоединиться
+          await channel.track({
+            user_id: user.id,
+            online_at: new Date().toISOString()
+          });
+          
+          // Слушать
+          channel.on('presence', { event: 'sync' }, () => {
+            const state = channel.presenceState();
+          });
+        </code>
+      </presence>
+
+      <setup>
+        <sql>
+          -- Включить Realtime
+          ALTER TABLE table_name REPLICA IDENTITY FULL;
+          ALTER PUBLICATION supabase_realtime ADD TABLE table_name;
+        </sql>
+      </setup>
+
+      <best-practices>
+        <practice>Всегда отписывайтесь от channels при unmount</practice>
+        <practice>Используйте REPLICA IDENTITY FULL для полных данных</practice>
+        <practice>Ограничивайте количество active subscriptions</practice>
+      </best-practices>
+    </component>
+
+  </components>
+
+  <patterns>
+    
+    <pattern name="Auth with Profiles">
+      <description>Автоматическое создание профиля при регистрации</description>
+      <code>
+        CREATE OR REPLACE FUNCTION public.handle_new_user()
+        RETURNS TRIGGER AS $$
+        BEGIN
+          INSERT INTO public.profiles (id, username, full_name)
+          VALUES (
+            NEW.id,
+            NEW.raw_user_meta_data->>'username',
+            NEW.raw_user_meta_data->>'full_name'
+          );
+          RETURN NEW;
+        END;
+        $$ LANGUAGE plpgsql SECURITY DEFINER;
+
+        CREATE TRIGGER on_auth_user_created
+          AFTER INSERT ON auth.users
+          FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+      </code>
+    </pattern>
+
+    <pattern name="Optimistic Updates">
+      <description>Мгновенное обновление UI с откатом при ошибке</description>
+      <code>
+        // Сразу обновить UI
+        setMessages([...messages, newMessage]);
+
+        // Сохранить в БД
+        const { error } = await supabase.from('messages').insert(newMessage);
+
+        // Откатить если ошибка
+        if (error) {
+          setMessages(messages);
+          toast.error('Failed');
+        }
+      </code>
+    </pattern>
+
+    <pattern name="Parallel Queries">
+      <description>Выполнение нескольких запросов параллельно</description>
+      <code>
+        const [posts, users, comments] = await Promise.all([
+          supabase.from('posts').select(),
+          supabase.from('users').select(),
+          supabase.from('comments').select()
+        ]);
+      </code>
+    </pattern>
+
+  </patterns>
+
+  <common-mistakes>
+    <mistake>
+      <description>Забыли добавить CORS headers в Edge Function</description>
+      <wrong>return new Response(JSON.stringify(data));</wrong>
+      <correct>return new Response(JSON.stringify(data), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });</correct>
+    </mistake>
+
+    <mistake>
+      <description>Не проверили RLS на таблице</description>
+      <solution>Всегда: ALTER TABLE table_name ENABLE ROW LEVEL SECURITY;</solution>
+    </mistake>
+
+    <mistake>
+      <description>Не обработали error после Supabase операций</description>
+      <wrong>const { data } = await supabase.from('table').select();</wrong>
+      <correct>const { data, error } = await supabase.from('table').select(); if (error) { /* handle */ }</correct>
+    </mistake>
+
+    <mistake>
+      <description>Утечка секретов в клиентском коде</description>
+      <wrong>const apiKey = 'sk_live_123';</wrong>
+      <correct>// В Edge Function: const apiKey = Deno.env.get('API_KEY');</correct>
+    </mistake>
+  </common-mistakes>
+
+  <limits>
+    <limit component="Database">
+      <name>Storage</name>
+      <free>500 MB</free>
+      <pro>8 GB</pro>
+    </limit>
+    
+    <limit component="Database">
+      <name>Transfer</name>
+      <free>2 GB/month</free>
+      <pro>50 GB/month</pro>
+    </limit>
+    
+    <limit component="Edge Functions">
+      <name>Execution Time</name>
+      <value>150 seconds max</value>
+    </limit>
+    
+    <limit component="Edge Functions">
+      <name>Memory</name>
+      <value>512 MB</value>
+    </limit>
+    
+    <limit component="Storage">
+      <name>Max File Size</name>
+      <free>50 MB</free>
+      <pro>5 GB</pro>
+    </limit>
+    
+    <limit component="Lovable AI">
+      <name>Rate Limits</name>
+      <description>Зависит от тарифного плана</description>
+    </limit>
+  </limits>
+
+  <resources>
+    <resource type="documentation" url="https://docs.lovable.dev/features/cloud">Lovable Cloud Docs</resource>
+    <resource type="documentation" url="https://docs.lovable.dev/features/ai">Lovable AI Docs</resource>
+    <resource type="api-reference" url="https://supabase.com/docs/reference/javascript">Supabase JS Reference</resource>
+    <resource type="examples" url="https://github.com/lovable-dev">Example Projects</resource>
+  </resources>
+
+</framework>
